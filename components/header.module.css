@@ -1,0 +1,33 @@
+.header {
+  position: fixed;
+  z-index: 10;
+  inset: 12px var(--gutter) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.header > * { pointer-events: auto; }
+.nav {
+  display: flex;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--ink);
+  border-radius: 99px;
+  padding-inline: 8px;
+}
+.nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+}
+.nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 480px) {
+  .nav { padding-inline: 4px; }
+  .nav a { padding-inline: 10px; font-size: 14px; }
+  .nav a[href="#eilanden"] { display: none; }
+}
