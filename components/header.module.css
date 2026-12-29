@@ -8,7 +8,9 @@
   gap: 8px;
   pointer-events: none;
 }
-.header > * { pointer-events: auto; }
+.header > * {
+  pointer-events: auto;
+}
 .nav {
   display: flex;
   background: var(--paper);
@@ -25,9 +27,19 @@
   font-size: 15px;
   text-decoration: none;
 }
-.nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 @media (max-width: 480px) {
-  .nav { padding-inline: 4px; }
-  .nav a { padding-inline: 10px; font-size: 14px; }
-  .nav a[href="#eilanden"] { display: none; }
+  .nav {
+    padding-inline: 4px;
+  }
+  .nav a {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .nav a[href="#eilanden"] {
+    display: none;
+  }
 }

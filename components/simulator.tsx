@@ -8,6 +8,7 @@ const pct = (part: number, whole: number) => `${(part / whole) * 100}%`;
 
 export function Simulator() {
   const [input, setInput] = useState<Input>({ rtt: 60, db: 700, personal: true });
+  const [run, setRun] = useState(0);
   const patch = (next: Partial<Input>) => setInput((prev) => ({ ...prev, ...next }));
 
   const rows = strategies.map((strategy) => ({ ...strategy, timing: strategy.time(input) }));
@@ -58,9 +59,22 @@ export function Simulator() {
         <strong>{picked?.name}.</strong> {why}
       </p>
 
-      <ul className={s.rows}>
+      <button type="button" className={s.play} onClick={() => setRun(run + 1)}>
+        Speel af in echte tijd
+      </button>
+
+      <ul
+        key={run}
+        className={s.rows}
+        data-racing={run > 0 || undefined}
+        style={{ "--race": `${longest}ms` } as CSSProperties}
+      >
         {rows.map(({ id, name, api, cost, timing }) => (
-          <li key={id} data-pick={id === pick || undefined} data-unfit={timing.status === "unfit" || undefined}>
+          <li
+            key={id}
+            data-pick={id === pick || undefined}
+            data-unfit={timing.status === "unfit" || undefined}
+          >
             <div className={s.name}>
               <h3>{name}</h3>
               <code>{api}</code>
@@ -75,8 +89,10 @@ export function Simulator() {
                   } as CSSProperties
                 }
               >
-                <span className={s.wait} />
-                <span className={s.shell} />
+                <span className={s.bars}>
+                  <span className={s.wait} />
+                  <span className={s.shell} />
+                </span>
                 <span className={s.numbers}>
                   {timing.shell === timing.content
                     ? `alles na ${timing.content} ms`
@@ -92,8 +108,8 @@ export function Simulator() {
       </ul>
 
       <p className={s.note}>
-        Een gearceerde balk is een leeg scherm, een volle balk is een schil die op data wacht. Dit is
-        een rekenmodel met een warme verbinding en een function naast de database, geen meting.
+        Een gearceerde balk is een leeg scherm, een volle balk is een schil die op data wacht. Dit
+        is een rekenmodel met een warme verbinding en een function naast de database, geen meting.
       </p>
     </section>
   );

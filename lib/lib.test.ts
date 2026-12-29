@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fields, streamlines, variants } from "./field.ts";
+import { createFlow, relax, velocityAt } from "./flow.ts";
 import { advise, strategies } from "./strategies.ts";
 
 const time = (id: string, input: Parameters<typeof advise>[0]) =>
@@ -39,4 +40,18 @@ test("elk veld levert geldige stroomlijnen op", () => {
     assert.doesNotMatch(path, /NaN|Infinity/);
     assert.ok(path.split("M").length > 30);
   }
+});
+
+test("de stroming convergeert en gaat om een obstakel heen", () => {
+  const flow = createFlow(80, 60);
+  for (let y = 24; y < 36; y++)
+    for (let x = 34; x < 46; x++) {
+      flow.fixed[y * 80 + x] = 1;
+      flow.psi[y * 80 + x] = 30;
+    }
+  let change = Infinity;
+  for (let n = 0; n < 400 && change > 1e-3; n++) change = relax(flow);
+  assert.ok(change <= 1e-3, `niet geconvergeerd: ${change}`);
+  assert.ok(velocityAt(flow, 40, 21)[0] > 1.15, "sneller langs het obstakel");
+  assert.equal(velocityAt(flow, 40, 30)[0], 0);
 });

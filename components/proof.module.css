@@ -1,2 +1,10 @@
-.proof { background: var(--water); color: var(--paper); padding: var(--band) var(--gutter); }
-.note { margin: clamp(32px, 4vw, 56px) 0 0; max-width: 40em; font-size: 17px; }
+.proof {
+  background: var(--water);
+  color: var(--paper);
+  padding: var(--band) var(--gutter);
+}
+.note {
+  margin: clamp(32px, 4vw, 56px) 0 0;
+  max-width: 40em;
+  font-size: 17px;
+}

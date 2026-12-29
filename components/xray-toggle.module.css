@@ -14,7 +14,23 @@
   font-weight: 600;
   cursor: pointer;
 }
-.dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); }
-.toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.toggle[aria-pressed="true"] .dot { background: var(--buoy); border-color: var(--buoy); }
-@media (max-width: 480px) { .toggle { font-size: 14px; padding-inline: 12px 14px; } }
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+}
+.toggle[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.toggle[aria-pressed="true"] .dot {
+  background: var(--buoy);
+  border-color: var(--buoy);
+}
+@media (max-width: 480px) {
+  .toggle {
+    font-size: 14px;
+    padding-inline: 12px 14px;
+  }
+}

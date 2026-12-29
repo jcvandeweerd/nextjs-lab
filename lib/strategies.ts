@@ -10,8 +10,7 @@ export type Input = { rtt: number; db: number; personal: boolean };
 export type StrategyId = "cache" | "ppr" | "blocking" | "client";
 
 export type Timing =
-  | { status: "ok"; shell: number; content: number }
-  | { status: "unfit"; reason: string };
+  { status: "ok"; shell: number; content: number } | { status: "unfit"; reason: string };
 
 export type Strategy = {
   id: StrategyId;

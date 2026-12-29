@@ -1,8 +1,11 @@
 import { LINE_GAP, fields } from "./field";
+import { compile } from "./gl";
 
 const PLANTED_MAX = 5;
 const PLANTED_RADIUS = 44;
 const POINTER_RADIUS = 40;
+/** e^1.6 is ongeveer 5x: genoeg om het hoofdeiland het hele scherm te laten vullen. */
+const MAX_ZOOM_LOG = 1.6;
 const SLOTS = 5 + PLANTED_MAX + 1;
 
 const VERTEX = `#version 300 es
@@ -12,7 +15,7 @@ void main(){ gl_Position = vec4(a, 0., 1.); }`;
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uBox;
-uniform float uTime;
+uniform float uTime, uZoom;
 uniform vec3 uIsland[${SLOTS}];
 out vec4 color;
 
@@ -25,7 +28,9 @@ float hash(float n){ return fract(sin(n * 91.345) * 47453.5453); }
 
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes * uBox;
-  float px = uBox.x / uRes.x;
+  // Camera: inzoomen op het hoofdeiland.
+  p = uIsland[0].xy + (p - uIsland[0].xy) / uZoom;
+  float px = uBox.x / uRes.x / uZoom;
   float psi = p.y, phi = p.x, land = 0.;
   for (int i = 0; i < ${SLOTS}; i++) {
     vec3 c = uIsland[i];
@@ -58,28 +63,18 @@ void main(){
 
 type Disc = { x: number; y: number; r: number; target: number };
 
-function compile(gl: WebGL2RenderingContext) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
-}
-
-/** Start de rivier. Zonder WebGL2 gebeurt er niets en blijft de SVG-poster staan. */
-export function startRiver(canvas: HTMLCanvasElement): (() => void) | undefined {
+/**
+ * Start de rivier. Zonder WebGL2 gebeurt er niets en blijft de SVG-poster staan.
+ * `section` krijgt data-live (maakt de scrollruimte voor de camera) en --zoom,
+ * waarmee CSS de titel en labels precies met de shader laat meebewegen.
+ */
+export function startRiver(
+  canvas: HTMLCanvasElement,
+  section: HTMLElement,
+): (() => void) | undefined {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) return;
-  const program = compile(gl);
+  const program = compile(gl, VERTEX, FRAGMENT);
   if (!program) return;
 
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
@@ -98,19 +93,21 @@ export function startRiver(canvas: HTMLCanvasElement): (() => void) | undefined 
   const uRes = uniform("uRes");
   const uBox = uniform("uBox");
   const uTime = uniform("uTime");
+  const uZoom = uniform("uZoom");
   const uIsland = uniform("uIsland");
   const slots = new Float32Array(SLOTS * 3);
 
   let field = fields[portrait.matches ? "staand" : "liggend"];
+  let zoom = 1;
   let planted: Disc[] = [];
   const pointer = { x: 0, y: 0, r: 0, target: 0, toX: 0, toY: 0 };
 
   const locate = (event: PointerEvent) => {
     const box = canvas.getBoundingClientRect();
-    return {
-      x: ((event.clientX - box.left) / box.width) * field.width,
-      y: ((event.clientY - box.top) / box.height) * field.height,
-    };
+    const x = ((event.clientX - box.left) / box.width) * field.width;
+    const y = ((event.clientY - box.top) / box.height) * field.height;
+    const [home] = field.islands;
+    return { x: home.x + (x - home.x) / zoom, y: home.y + (y - home.y) / zoom };
   };
 
   canvas.addEventListener(
@@ -130,8 +127,7 @@ export function startRiver(canvas: HTMLCanvasElement): (() => void) | undefined 
     (event) => {
       const at = locate(event);
       const room = field.islands.every((i) => Math.hypot(at.x - i.x, at.y - i.y) > i.r + 50);
-      if (room)
-        planted = [...planted, { ...at, r: 0, target: PLANTED_RADIUS }].slice(-PLANTED_MAX);
+      if (room) planted = [...planted, { ...at, r: 0, target: PLANTED_RADIUS }].slice(-PLANTED_MAX);
     },
     { signal },
   );
@@ -152,6 +148,8 @@ export function startRiver(canvas: HTMLCanvasElement): (() => void) | undefined 
   });
   resize.observe(canvas);
 
+  section.dataset.live = "";
+
   let frame = 0;
   let last = 0;
   let time = 0;
@@ -161,6 +159,13 @@ export function startRiver(canvas: HTMLCanvasElement): (() => void) | undefined 
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     time += dt;
+
+    const travelled = -section.getBoundingClientRect().top / (innerHeight * 0.7);
+    const next = Math.exp(Math.min(Math.max(travelled, 0), 1) * MAX_ZOOM_LOG);
+    if (next !== zoom) {
+      zoom = next;
+      section.style.setProperty("--zoom", zoom.toFixed(4));
+    }
 
     const ease = 1 - Math.exp(-dt * 7);
     pointer.x += (pointer.toX - pointer.x) * ease;
@@ -174,6 +179,7 @@ export function startRiver(canvas: HTMLCanvasElement): (() => void) | undefined 
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform2f(uBox, field.width, field.height);
     gl.uniform1f(uTime, time);
+    gl.uniform1f(uZoom, zoom);
     gl.uniform3fv(uIsland, slots);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     canvas.dataset.ready = "";
@@ -198,6 +204,8 @@ export function startRiver(canvas: HTMLCanvasElement): (() => void) | undefined 
     () => {
       pause();
       delete canvas.dataset.ready;
+      delete section.dataset.live;
+      section.style.removeProperty("--zoom");
     },
     { signal },
   );
@@ -210,5 +218,7 @@ export function startRiver(canvas: HTMLCanvasElement): (() => void) | undefined 
     gl.deleteBuffer(buffer);
     gl.deleteProgram(program);
     delete canvas.dataset.ready;
+    delete section.dataset.live;
+    section.style.removeProperty("--zoom");
   };
 }

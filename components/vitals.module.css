@@ -4,10 +4,21 @@
   gap: 36px 24px;
   margin: clamp(40px, 5vw, 72px) 0 0;
 }
-.vitals > div { border-top: 3px solid var(--paper); padding-top: 14px; }
-.vitals dt { font-weight: 600; }
-.vitals abbr { opacity: 0.8; font-weight: 400; margin-left: 4px; }
-.vitals dd { margin: 0; }
+.vitals > div {
+  border-top: 3px solid var(--paper);
+  padding-top: 14px;
+}
+.vitals dt {
+  font-weight: 600;
+}
+.vitals abbr {
+  opacity: 0.8;
+  font-weight: 400;
+  margin-left: 4px;
+}
+.vitals dd {
+  margin: 0;
+}
 .vitals dd:nth-of-type(1) {
   min-height: 72px;
   display: flex;
@@ -18,5 +29,11 @@
   font-variant-numeric: tabular-nums;
   color: var(--land);
 }
-.vitals dd[data-pending]:nth-of-type(1) { font-size: 20px; letter-spacing: -0.01em; line-height: 1.2; }
-.goal { font-size: 15px; }
+.vitals dd[data-pending]:nth-of-type(1) {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.goal {
+  font-size: 15px;
+}

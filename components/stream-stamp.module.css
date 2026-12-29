@@ -4,6 +4,7 @@
   bottom: 16px;
   max-width: calc(100% - 2 * var(--gutter));
   margin: 0;
+  opacity: calc(2.4 - var(--zoom, 1));
   padding: 8px 14px;
   background: var(--buoy);
   border-radius: 22px;

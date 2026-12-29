@@ -9,13 +9,14 @@ export function River({ className }: { className?: string }) {
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas) return;
+    const section = canvas?.closest("section");
+    if (!canvas || !section) return;
 
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     let stop: (() => void) | undefined;
     const sync = () => {
       stop?.();
-      stop = calm.matches ? undefined : startRiver(canvas);
+      stop = calm.matches ? undefined : startRiver(canvas, section);
     };
     sync();
     calm.addEventListener("change", sync);

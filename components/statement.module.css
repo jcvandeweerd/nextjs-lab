@@ -4,6 +4,13 @@
   display: grid;
   gap: clamp(40px, 6vw, 88px);
 }
+/* Schuift over het uitvergrote eiland, dat dan dezelfde kleur heeft. */
+:global([data-live]) + .statement {
+  margin-top: -50svh;
+  padding-top: 8svh;
+  position: relative;
+  background: linear-gradient(transparent 50svh, var(--land) 50svh);
+}
 .lead {
   margin: 0;
   max-width: 21em;
@@ -21,4 +28,6 @@
   margin-left: auto;
   font-size: clamp(17px, 1.4vw, 21px);
 }
-.body p { margin: 0; }
+.body p {
+  margin: 0;
+}
