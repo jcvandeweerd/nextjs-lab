@@ -1,0 +1,28 @@
+.delta {
+  position: relative;
+  height: clamp(300px, 50vw, 92svh);
+  margin-inline: calc(var(--gutter) * -1);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.word {
+  font-size: 31vw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.delta canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.delta canvas:not([data-ready]) {
+  opacity: 0;
+}
+.delta:has(canvas[data-ready]) .word {
+  visibility: hidden;
+}
